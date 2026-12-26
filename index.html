@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Raje3 (راجع) — Plateforme de Révision 3AC Maroc</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <style>
+        body { font-family: 'Inter', system-ui, sans-serif; }
+        .mario-sky-track {
+            background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 72%, #86efac 72%, #16a34a 100%);
+        }
+        .dark .mario-sky-track {
+            background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 72%, #14532d 72%, #052e16 100%);
+        }
+        @keyframes floatTreasure {
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
+            50% { transform: translateY(-6px) rotate(2deg); }
+        }
+        .treasure-bob {
+            animation: floatTreasure 2s ease-in-out infinite;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.35); border-radius: 9999px; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+            <!-- Logo -->
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('matieres')">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white flex items-center justify-center shadow-md">
+                    <i class="fa-solid fa-graduation-cap text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-extrabold leading-none tracking-tight">Raje3 <span class="text-brand-600 dark:text-brand-400">راجع</span></h1>
+                    <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">3AC Maroc • 2026-2027</p>
+                </div>
+            </div>
+
+            <!-- Desktop Navigation -->
+            <nav class="hidden md:flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl border border-slate-200/70 dark:border-slate-700">
+                <button onclick="switchTab('matieres')" id="nav-matieres" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-bold flex items-center gap-2 bg-white dark:bg-slate-900 text-brand-600 dark:text-brand-400 shadow-sm">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>Doroos & Exercices</span>
+                </button>
+                <button onclick="switchTab('game')" id="nav-game" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-bold flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:text-brand-600">
+                    <i class="fa-solid fa-gamepad text-amber-500"></i>
+                    <span>Mario Quiz</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300">10 Badges</span>
+                </button>
+                <button onclick="switchTab('ai')" id="nav-ai" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-bold flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:text-brand-600">
+                    <i class="fa-solid fa-robot text-indigo-500"></i>
+                    <span>Raje3 AI</span>
+                </button>
+                <button onclick="switchTab('community')" id="nav-community" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-bold flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:text-brand-600">
+                    <i class="fa-solid fa-users text-emerald-500"></i>
+                    <span>Coin Étudiants</span>
+                </button>
+            </nav>
+
+            <!-- Right Actions -->
+            <div class="flex items-center gap-2">
+                <button onclick="toggleDarkMode()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-amber-300 flex items-center justify-center hover:scale-105 transition" title="Mode sombre / clair">
+                    <i id="dark-icon" class="fa-solid fa-moon"></i>
+                </button>
+                <button onclick="openProfileModal()" class="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-brand-500 transition">
+                    <span id="header-avatar" class="w-7 h-7 rounded-xl bg-indigo-600 text-white text-xs font-extrabold flex items-center justify-center">E</span>
+                    <div class="hidden sm:block text-left">
+                        <p id="header-username" class="text-xs font-bold leading-none">Étudiant 3AC</p>
+                        <p id="header-points-mini" class="text-[10px] font-bold text-amber-600 dark:text-amber-400 mt-0.5">0 pts</p>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation -->
+        <div class="md:hidden flex items-center justify-around border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1.5">
+            <button onclick="switchTab('matieres')" id="mob-nav-matieres" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold flex flex-col items-center gap-1 text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/50">
+                <i class="fa-solid fa-book-open"></i><span>Doroos</span>
+            </button>
+            <button onclick="switchTab('game')" id="mob-nav-game" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400">
+                <i class="fa-solid fa-gamepad"></i><span>Mario</span>
+            </button>
+            <button onclick="switchTab('ai')" id="mob-nav-ai" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400">
+                <i class="fa-solid fa-robot"></i><span>Raje3 AI</span>
+            </button>
+            <button onclick="switchTab('community')" id="mob-nav-community" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400">
+                <i class="fa-solid fa-users"></i><span>Group</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+
+        <!-- ===================================================== -->
+        <!-- SECTION 1: DOROOS & EXERCICES (IN-SITE READER)         -->
+        <!-- ===================================================== -->
+        <section id="section-matieres" class="space-y-6">
+            <!-- Hero Banner -->
+            <div class="rounded-3xl bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-600 p-6 text-white shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-bold mb-2">
+                        Cadre Référentiel 2026-2027 • Examen Local & Régional
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold">Ga3 Doroos 3AC + Séries d'Exercices</h2>
+                    <p class="text-sm text-indigo-100 mt-1 max-w-2xl">
+                        Kola darss kay-t7el directement f l'site m3a l'résumé, l'9awa3id, o les exercices m3a l'corrigé détaillé !
+                    </p>
+                </div>
+                <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-4 min-w-[180px] text-center">
+                    <p class="text-xs font-bold uppercase text-indigo-100">Votre Progression</p>
+                    <p id="overall-progress-text" class="text-2xl font-extrabold mt-1">0%</p>
+                    <div class="w-full h-2 bg-white/25 rounded-full overflow-hidden mt-2">
+                        <div id="overall-progress-bar" class="h-full bg-amber-400 transition-all" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subjects Grid -->
+            <div id="subjects-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+            <!-- Lesson Reader Area -->
+            <div id="lesson-workspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 id="selected-subject-title" class="font-extrabold text-base"></h3>
+                        <button onclick="closeSubjectWorkspace()" class="text-xs font-bold text-slate-500 hover:text-rose-500">
+                            <i class="fa-solid fa-xmark"></i> Fermer
+                        </button>
+                    </div>
+                    <div class="flex gap-1.5">
+                        <button onclick="setSemesterFilter('all')" id="sem-all" class="sem-btn flex-1 py-1.5 rounded-xl text-xs font-bold bg-brand-600 text-white">Tous</button>
+                        <button onclick="setSemesterFilter('S1')" id="sem-S1" class="sem-btn flex-1 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800">Semestre 1</button>
+                        <button onclick="setSemesterFilter('S2')" id="sem-S2" class="sem-btn flex-1 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800">Semestre 2</button>
+                    </div>
+                    <div id="lessons-list" class="space-y-2 max-h-[500px] overflow-y-auto pr-1"></div>
+                </div>
+
+                <div id="lesson-reader-card" class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+                    <!-- Dynamic Lesson Content -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- SECTION 2: MARIO QUIZ MINI-GAME & 10 BADGES            -->
+        <!-- ===================================================== -->
+        <section id="section-game" class="hidden space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-gradient-to-br from-amber-500 to-orange-600 rounded-3xl p-5 text-white shadow-lg flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-extrabold uppercase text-amber-100">Total Points</p>
+                        <p id="game-total-points" class="text-3xl font-extrabold mt-1">0 pts</p>
+                        <p class="text-[11px] text-amber-100 mt-1">+25 pts / question + Trésor !</p>
+                    </div>
+                    <i class="fa-solid fa-coins text-4xl text-white/80"></i>
+                </div>
+                <div class="bg-gradient-to-br from-indigo-600 to-purple-700 rounded-3xl p-5 text-white shadow-lg flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-extrabold uppercase text-indigo-100">Badge Actuel</p>
+                        <p id="game-current-badge-name" class="text-xl font-extrabold mt-1">Aucun badge</p>
+                        <p id="game-next-badge-hint" class="text-[11px] text-indigo-100 mt-1">50 pts bach takhod #1 Sondoss l9araya</p>
+                    </div>
+                    <i class="fa-solid fa-award text-4xl text-white/80"></i>
+                </div>
+                <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold uppercase text-slate-500">Trésors Ouverts</span>
+                        <span id="game-treasures-count" class="text-sm font-extrabold text-emerald-600">0 / 4</span>
+                    </div>
+                    <button onclick="simulateDemoPoints()" class="mt-3 w-full py-2.5 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 text-xs font-extrabold transition">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Mode Démo : +250 pts
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-3">Khtar Stage (5 Questions / Stage)</h3>
+                    <div id="mario-stages-list" class="space-y-2.5"></div>
+                </div>
+
+                <div class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                    <div class="mario-sky-track h-32 px-5 pt-4 flex flex-col justify-between border-b border-slate-200 dark:border-slate-800">
+                        <div class="flex items-center justify-between text-xs font-extrabold">
+                            <span id="mario-stage-badge" class="px-3 py-1 rounded-full bg-slate-900/75 text-white">Stage 1</span>
+                            <span id="mario-q-counter" class="px-3 py-1 rounded-full bg-white text-slate-900 shadow-sm">Question 1 / 5</span>
+                        </div>
+                        <div class="relative w-full pb-2">
+                            <div class="w-full h-2.5 bg-black/20 rounded-full overflow-hidden">
+                                <div id="mario-progress-bar" class="h-full bg-amber-400 transition-all duration-500" style="width: 15%"></div>
+                            </div>
+                            <div class="flex items-center justify-between -mt-5">
+                                <div class="w-9 h-9 rounded-2xl bg-rose-600 border-2 border-white text-white flex items-center justify-center shadow-lg">
+                                    <i class="fa-solid fa-hat-wizard"></i>
+                                </div>
+                                <div class="treasure-bob w-10 h-10 rounded-2xl bg-amber-400 border-2 border-amber-700 text-amber-950 flex items-center justify-center shadow-lg">
+                                    <i class="fa-solid fa-gem"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="mario-quiz-body" class="p-5 sm:p-6"></div>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+                <h2 class="text-lg font-extrabold mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-medal text-amber-500"></i>
+                    <span>Les 10 Badges Raje3</span>
+                </h2>
+                <div id="badges-10-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- SECTION 3: RAJE3 AI (SOCRATIC TUTOR)                   -->
+        <!-- ===================================================== -->
+        <section id="section-ai" class="hidden">
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden max-w-4xl mx-auto">
+                <div class="p-5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-extrabold text-lg">Raje3 AI — Guide 3AC</h2>
+                            <p class="text-xs text-indigo-100">Kay-3awnek b'l'9awa3id o l'ma3loumat bla ma y-3tik l'jawab direct !</p>
+                        </div>
+                    </div>
+                </div>
+                <div id="ai-messages" class="p-5 space-y-3 h-[380px] overflow-y-auto bg-slate-50 dark:bg-slate-950/50"></div>
+                <form onsubmit="sendAiMessage(event)" class="p-4 border-t border-slate-200 dark:border-slate-800 flex gap-2">
+                    <input id="ai-input" type="text" placeholder="Swel 3la Thalès, Racines, Loi d'Ohm, الممنوع من الصرف..."
+                        class="flex-1 px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                    <button type="submit" class="px-5 py-2.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- SECTION 4: COIN ÉTUDIANTS (GROUP CHAT)                 -->
+        <!-- ===================================================== -->
+        <section id="section-community" class="hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+                    <h3 class="font-extrabold text-sm uppercase text-slate-500">Groupes de Révision</h3>
+                    <div id="groups-list" class="space-y-2"></div>
+                    <form onsubmit="createNewGroup(event)" class="pt-3 border-t border-slate-200 dark:border-slate-800 flex gap-2">
+                        <input id="new-group-name" type="text" placeholder="Créer un groupe..."
+                            class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs border border-slate-200 dark:border-slate-700" />
+                        <button type="submit" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">+</button>
+                    </form>
+                </div>
+
+                <div class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col">
+                    <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 id="active-group-title" class="font-extrabold text-base">#Général-3AC-Maroc</h3>
+                                <span id="active-group-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">1 / 100</span>
+                            </div>
+                            <p id="active-group-admin" class="text-xs text-slate-500">Admin : @Salma_3AC • Hder o sift les séries m3a s7abek b'@Username</p>
+                        </div>
+                        <form onsubmit="addMemberToGroup(event)" class="flex items-center gap-1.5">
+                            <input id="add-member-input" type="text" placeholder="Zid @username..."
+                                class="w-36 sm:w-44 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                            <button type="submit" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                                + Zid
+                            </button>
+                        </form>
+                    </div>
+                    <div id="active-group-members" class="px-4 py-2 bg-slate-50 dark:bg-slate-950/30 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-1.5 text-[11px]"></div>
+                    <div id="group-messages" class="p-4 space-y-3 h-[320px] overflow-y-auto bg-slate-50 dark:bg-slate-950/50"></div>
+                    <form onsubmit="sendGroupMessage(event)" class="p-3 border-t border-slate-200 dark:border-slate-800 flex gap-2">
+                        <input id="group-msg-input" type="text" placeholder="Kteb message ola sift lien dial série..."
+                            class="flex-1 px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                        <button type="submit" class="px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">
+                            Envoyer
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Welcome Modal (Marhba bik) -->
+    <div id="welcome-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-6 text-center space-y-4 shadow-2xl">
+            <div class="w-16 h-16 mx-auto rounded-3xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white flex items-center justify-center text-3xl shadow-lg">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <h3 class="text-2xl font-extrabold">Marhba bik f Raje3 (راجع) !</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300">
+                Ga3 doroos 3AC (Semestre 1 & 2), les exercices corrigés, <strong>Mario Quiz + 10 Badges</strong>, <strong>Raje3 AI</strong>, o <strong>Coin Étudiants</strong> bach t-dir des groupes m3a s7abek (tal <strong>100 talamid</strong> f l'groupe).
+            </p>
+            <button onclick="proceedToUsername()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:opacity-95 text-white font-extrabold text-sm shadow-md">
+                Yallah nbda → Khtar Username dialek
+            </button>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-sm w-full p-6 space-y-4 shadow-2xl">
+            <h3 class="text-xl font-extrabold">Khtar Username dialek</h3>
+            <p class="text-xs text-slate-500">Hada howa l'@username li ghadi y-ban l's7abek bach y-zidouk f les groupes (max 100 talamid).</p>
+            <input id="profile-username-input" type="text" placeholder="Ex: Youssef_3AC"
+                class="w-full px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold" />
+            <div class="flex gap-2">
+                <button onclick="saveProfile()" class="flex-1 py-2.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm">Enregistrer</button>
+                <button onclick="closeProfileModal()" class="px-4 py-2.5 rounded-2xl bg-slate-200 dark:bg-slate-800 font-bold text-sm">Fermer</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // DATA: SUBJECTS & LESSONS (3AC MAROC — PROGRAMME COMPLET S1 & S2)
+        // =========================================================================
+        const SUBJECTS = [
+            {
+                id: "math", name: "Mathématiques (3AC BIOF)", icon: "fa-square-root-variable", color: "from-blue-600 to-indigo-600",
+                lessons: [
+                    // Semestre 1
+                    {
+                        id: "m1", sem: "S1", title: "Calcul littéral, puissances et identités remarquables",
+                        summary: "Maîtriser les règles de calcul sur les puissances et les identités remarquables pour développer et factoriser efficacement.",
+                        rules: ["(a + b)² = a² + 2ab + b²", "(a - b)² = a² - 2ab + b²", "(a - b)(a + b) = a² - b²", "aⁿ × aᵐ = aⁿ⁺ᵐ  |  (aⁿ)ᵐ = aⁿˣᵐ"],
+                        exercises: [
+                            { q: "Développer A = (x + 3)²", a: "A = x² + 6x + 9" },
+                            { q: "Factoriser B = 4x² - 9", a: "B = (2x - 3)(2x + 3)" }
+                        ]
+                    },
+                    {
+                        id: "m2", sem: "S1", title: "Racines carrées",
+                        summary: "Simplifier les expressions avec √a, calculer et rendre rationnel le dénominateur.",
+                        rules: ["√(a×b) = √a × √b (a ≥ 0, b ≥ 0)", "√(a/b) = √a / √b (a ≥ 0, b > 0)", "(√a)² = a (a ≥ 0)"],
+                        exercises: [
+                            { q: "Simplifier C = √48 + √12 - √27", a: "C = 4√3 + 2√3 - 3√3 = 3√3" },
+                            { q: "Rendre rationnel 5 / √3", a: "5√3 / 3" }
+                        ]
+                    },
+                    {
+                        id: "m3", sem: "S1", title: "Ordre et opérations",
+                        summary: "Comparer des nombres réels, utiliser les propriétés de l'ordre et encadrer des sommes, différences, produits et quotients.",
+                        rules: ["Si a ≤ b alors a + c ≤ b + c", "Si a ≤ b et c > 0 alors a×c ≤ b×c", "Si a ≤ b et c < 0 alors a×c ≥ b×c"],
+                        exercises: [
+                            { q: "Comparer 2√5 et 3√2.", a: "(2√5)² = 20 et (3√2)² = 18. Puisque 20 > 18, alors 2√5 > 3√2." }
+                        ]
+                    },
+                    {
+                        id: "m4", sem: "S1", title: "Théorème de Thalès (direct et réciproque)",
+                        summary: "Calculer des longueurs avec le théorème direct et démontrer le parallélisme de deux droites avec la réciproque.",
+                        rules: ["Direct : (MN) // (BC) ⇒ AM/AB = AN/AC = MN/BC", "Réciproque : AM/AB = AN/AC et points alignés dans le même ordre ⇒ (MN) // (BC)"],
+                        exercises: [
+                            { q: "Dans ABC, M∈[AB], N∈[AC], (MN)//(BC). AM=2, AB=6, AC=9. Calculer AN.", a: "AN = (2 × 9) / 6 = 3." }
+                        ]
+                    },
+                    {
+                        id: "m5", sem: "S1", title: "Théorème de Pythagore et trigonométrie",
+                        summary: "Calculer des longueurs dans un triangle rectangle et utiliser cos, sin et tan d'un angle aigu.",
+                        rules: ["BC² = AB² + AC²", "cos(α) = adjacent / hypoténuse  |  sin(α) = opposé / hypoténuse  |  tan(α) = opposé / adjacent", "cos²(α) + sin²(α) = 1"],
+                        exercises: [
+                            { q: "ABC rectangle en A, AB=6, AC=8. Calculer BC.", a: "BC² = 36 + 64 = 100 donc BC = 10." }
+                        ]
+                    },
+                    {
+                        id: "m6", sem: "S1", title: "Angles inscrits et angles au centre / triangles isométriques et semblables",
+                        summary: "Relier l'angle au centre à l'angle inscrit interceptant le même arc, et reconnaître deux triangles isométriques ou semblables.",
+                        rules: ["Angle au centre = 2 × Angle inscrit (même arc)", "Deux angles inscrits interceptant le même arc sont égaux."],
+                        exercises: [
+                            { q: "Si un angle inscrit mesure 35°, combien mesure l'angle au centre interceptant le même arc ?", a: "2 × 35° = 70°." }
+                        ]
+                    },
+                    // Semestre 2
+                    {
+                        id: "m7", sem: "S2", title: "Équations et inéquations du premier degré à une inconnue",
+                        summary: "Résoudre des équations de type ax + b = cx + d, des équations-produits et des inéquations sur ℝ.",
+                        rules: ["A × B = 0 ⇔ A = 0 ou B = 0", "On change le sens de l'inégalité si on multiplie ou divise par un nombre négatif."],
+                        exercises: [
+                            { q: "Résoudre 3x - 5 = 10", a: "3x = 15 donc x = 5" }
+                        ]
+                    },
+                    {
+                        id: "m8", sem: "S2", title: "Systèmes de deux équations du premier degré",
+                        summary: "Résoudre un système par substitution, par combinaison linéaire ou graphiquement.",
+                        rules: ["Méthode de substitution : exprimer une inconnue en fonction de l'autre.", "Méthode de combinaison : éliminer une inconnue par addition."],
+                        exercises: [
+                            { q: "Résoudre : x + y = 7 et x - y = 3.", a: "En additionnant : 2x = 10 ⇒ x = 5, puis y = 2. S = {(5 ; 2)}." }
+                        ]
+                    },
+                    {
+                        id: "m9", sem: "S2", title: "Fonctions linéaires et fonctions affines",
+                        summary: "Déterminer l'expression algébrique, calculer les images/antécédents et tracer la représentation graphique.",
+                        rules: ["Fonction linéaire : f(x) = ax (passe par l'origine)", "Fonction affine : g(x) = ax + b (coefficient directeur a = (g(x₁)-g(x₂))/(x₁-x₂))"],
+                        exercises: [
+                            { q: "Soit f(x) = -2x + 3. Calculer f(2).", a: "f(2) = -2(2) + 3 = -1." }
+                        ]
+                    },
+                    {
+                        id: "m10", sem: "S2", title: "Vecteurs et translation / repère dans le plan",
+                        summary: "Somme de vecteurs (relation de Chasles), coordonnées d'un vecteur, milieu d'un segment et distance entre deux points.",
+                        rules: ["AB(xB - xA ; yB - yA)", "AB = √((xB - xA)² + (yB - yA)²)"],
+                        exercises: [
+                            { q: "Si A(1;2) et B(4;6), calculer la distance AB.", a: "AB = √(3² + 4²) = √25 = 5." }
+                        ]
+                    },
+                    {
+                        id: "m11", sem: "S2", title: "Équation d'une droite",
+                        summary: "Déterminer l'équation réduite y = mx + p, étudier le parallélisme et la perpendicularité de deux droites.",
+                        rules: ["(D) // (D') ⇔ m = m'", "(D) ⊥ (D') ⇔ m × m' = -1"],
+                        exercises: [
+                            { q: "Quel est le coefficient directeur d'une droite perpendiculaire à y = 2x + 1 ?", a: "m' = -1/2." }
+                        ]
+                    },
+                    {
+                        id: "m12", sem: "S2", title: "Géométrie dans l'espace (volumes, sections)",
+                        summary: "Calculer des volumes (cube, pavé, pyramide, cône) et utiliser l'agrandissement/réduction de rapport k.",
+                        rules: ["Les longueurs sont multipliées par k, les aires par k², les volumes par k³."],
+                        exercises: [
+                            { q: "Si on multiplie les dimensions d'un cube par k = 2, par combien est multiplié son volume ?", a: "Par k³ = 2³ = 8." }
+                        ]
+                    },
+                    {
+                        id: "m13", sem: "S2", title: "Statistiques",
+                        summary: "Calculer les effectifs cumulés, fréquences, moyenne arithmétique, médiane et mode d'une série statistique.",
+                        rules: ["Moyenne = (Somme des effectifs × valeurs) / Effectif total"],
+                        exercises: [
+                            { q: "Calculer la moyenne de : 10, 12, 14, 16.", a: "(10 + 12 + 14 + 16) / 4 = 13." }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "pc", name: "Physique-Chimie (3AC BIOF)", icon: "fa-flask", color: "from-cyan-600 to-teal-600",
+                lessons: [
+                    // Semestre 1
+                    {
+                        id: "p1", sem: "S1", title: "Exemples de quelques matériaux au quotidien (métaux, plastiques, verre)",
+                        summary: "Distinguer les objets des matériaux et connaître les propriétés physiques des métaux, plastiques et verres.",
+                        rules: ["Les métaux sont conducteurs électriques et thermiques (Fe, Cu, Al, Zn).", "Les plastiques et verres sont isolants électriques."],
+                        exercises: [
+                            { q: "Comment reconnaître le cuivre (Cu) parmi les métaux ?", a: "Par sa couleur rouge brique." }
+                        ]
+                    },
+                    {
+                        id: "p2", sem: "S1", title: "Réactions de certains matériaux avec l'air et les acides / solutions acides et basiques",
+                        summary: "Écrire les bilans des réactions avec le dioxygène et l'acide chlorhydrique, et maîtriser l'échelle pH.",
+                        rules: ["pH < 7 : acide | pH = 7 : neutre | pH > 7 : basique", "Fer + HCl → Dihydrogène (H₂) + Chlorure de fer II"],
+                        exercises: [
+                            { q: "Que devient le pH d'une solution acide lorsqu'on la dilue avec de l'eau ?", a: "Le pH augmente et se rapproche de 7." }
+                        ]
+                    },
+                    {
+                        id: "p3", sem: "S1", title: "Tests de reconnaissance de quelques ions",
+                        summary: "Identifier les ions métalliques (Cu²⁺, Fe²⁺, Fe³⁺, Zn²⁺, Al³⁺) avec la soude et Cl⁻ avec le nitrate d'argent.",
+                        rules: ["Cu²⁺ + 2HO⁻ → précipité bleu", "Fe²⁺ → précipité vert", "Fe³⁺ → précipité rouille", "Cl⁻ + Ag⁺ → précipité blanc qui noircit à la lumière"],
+                        exercises: [
+                            { q: "Quelle est la couleur du précipité des ions Fe³⁺ avec NaOH ?", a: "Précipité couleur rouille." }
+                        ]
+                    },
+                    {
+                        id: "p4", sem: "S1", title: "Mouvement et repos / vitesse moyenne",
+                        summary: "Relativité du mouvement, trajectoire et calcul de la vitesse moyenne.",
+                        rules: ["V = d / t", "Pour passer de m/s en km/h : × 3,6 | De km/h en m/s : ÷ 3,6"],
+                        exercises: [
+                            { q: "Convertir 72 km/h en m/s.", a: "72 / 3,6 = 20 m/s." }
+                        ]
+                    },
+                    {
+                        id: "p5", sem: "S1", title: "Actions mécaniques, forces et équilibre d'un corps sous l'action de deux forces",
+                        summary: "Modéliser une action mécanique par une force (4 caractéristiques) et appliquer les conditions d'équilibre.",
+                        rules: ["Conditions d'équilibre (2 forces) : même droite d'action, même intensité (F₁ = F₂), sens opposés (F₁ + F₂ = 0)."],
+                        exercises: [
+                            { q: "Quelle est l'unité de l'intensité d'une force ?", a: "Le Newton (N), mesuré au dynamomètre." }
+                        ]
+                    },
+                    // Semestre 2
+                    {
+                        id: "p6", sem: "S2", title: "Poids et masse",
+                        summary: "Différencier la masse (kg, invariable) et le poids (N, variable selon le lieu).",
+                        rules: ["P = m × g  (g ≈ 9,8 N/kg ou 10 N/kg)"],
+                        exercises: [
+                            { q: "Calculer le poids d'un corps de masse m = 5 kg (g = 10 N/kg).", a: "P = 5 × 10 = 50 N." }
+                        ]
+                    },
+                    {
+                        id: "p7", sem: "S2", title: "Résistance électrique et loi d'Ohm",
+                        summary: "Relation entre la tension U, l'intensité I et la résistance R d'un conducteur ohmique.",
+                        rules: ["U = R × I  (U en V, R en Ω, I en A)"],
+                        exercises: [
+                            { q: "Calculer U si R = 20 Ω et I = 0,5 A.", a: "U = 20 × 0,5 = 10 V." }
+                        ]
+                    },
+                    {
+                        id: "p8", sem: "S2", title: "Puissance électrique et énergie électrique",
+                        summary: "Calculer la puissance nominale et l'énergie consommée par les appareils électriques.",
+                        rules: ["P = U × I (en W)", "E = P × t (en Joules J ou en Wh / kWh)"],
+                        exercises: [
+                            { q: "Calculer l'énergie consommée par une lampe de 100 W pendant 2 heures.", a: "E = 100 × 2 = 200 Wh = 0,2 kWh." }
+                        ]
+                    },
+                    {
+                        id: "p9", sem: "S2", title: "Notions d'optique / lentilles ou rappels de sécurité électrique",
+                        summary: "Règles de sécurité électrique domestique (disjoncteur, fusible, prise de terre) et rappels sur les lentilles.",
+                        rules: ["Le disjoncteur protège l'installation contre les surintensités et courts-circuits."],
+                        exercises: [
+                            { q: "Quel est le rôle du fil de terre ?", a: "Protéger les personnes contre les risques d'électrocution." }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "svt", name: "SVT (Sciences de la Vie et de la Terre)", icon: "fa-dna", color: "from-emerald-600 to-green-600",
+                lessons: [
+                    // Semestre 1
+                    {
+                        id: "s1", sem: "S1", title: "Éducation nutritionnelle (besoins énergétiques, carences, rations alimentaires)",
+                        summary: "Équilibrer sa ration alimentaire, prévenir les carences (kwashiorkor, rachitisme, goitre) et calculer l'apport énergétique.",
+                        rules: ["1g glucides = 17 kJ | 1g protides = 17 kJ | 1g lipides = 38 kJ"],
+                        exercises: [
+                            { q: "Quelle est la cause du rachitisme ?", a: "Carence en vitamine D et/ou en calcium." }
+                        ]
+                    },
+                    {
+                        id: "s2", sem: "S1", title: "Digestion et absorption intestinale",
+                        summary: "Transformation mécanique et chimique des aliments en nutriments grâce aux enzymes digestives.",
+                        rules: ["Amidon → (amylase) → Maltose → Glucose", "Protides → Acides aminés", "Lipides → Acides gras + Glycérol"],
+                        exercises: [
+                            { q: "Où se fait l'absorption des nutriments ?", a: "Au niveau des villosités intestinales de l'intestin grêle." }
+                        ]
+                    },
+                    {
+                        id: "s3", sem: "S1", title: "Respiration et circulation sanguine (échanges gazeux, sang)",
+                        summary: "Échanges gazeux alvéolaires et cellulaires, composition du sang et rôle du cœur.",
+                        rules: ["Les globules rouges transportent O₂ grâce à l'hémoglobine."],
+                        exercises: [
+                            { q: "Où se déroulent les échanges gazeux respiratoires dans les poumons ?", a: "Au niveau des alvéoles pulmonaires." }
+                        ]
+                    },
+                    {
+                        id: "s4", sem: "S1", title: "Excrétion urinaire",
+                        summary: "Rôle des reins dans l'épuration du sang et la formation de l'urine.",
+                        rules: ["Le néphron est l'unité fonctionnelle du rein."],
+                        exercises: [
+                            { q: "Quel est l'organe responsable de la filtration du sang pour former l'urine ?", a: "Les reins." }
+                        ]
+                    },
+                    // Semestre 2
+                    {
+                        id: "s5", sem: "S2", title: "Système nerveux (sensibilité consciente, motricité volontaire, réflexe médullaire)",
+                        summary: "Étude des fonctions du cerveau, des nerfs et de la moelle épinière.",
+                        rules: ["Centre nerveux du réflexe médullaire : la moelle épinière."],
+                        exercises: [
+                            { q: "Quel est le rôle des nerfs sensitifs ?", a: "Conduire l'influx nerveux sensitif vers le centre nerveux." }
+                        ]
+                    },
+                    {
+                        id: "s6", sem: "S2", title: "Système musculaire (contraction musculaire)",
+                        summary: "Propriétés du muscle squelettique (excitabilité, contractilité, élasticité) et rôle des muscles antagonistes.",
+                        rules: ["Le muscle a besoin de dioxygène (O₂) et de glucose pour produire l'énergie."],
+                        exercises: [
+                            { q: "Citer les 3 propriétés du muscle squelettique.", a: "Excitabilité, contractilité et élasticité." }
+                        ]
+                    },
+                    {
+                        id: "s7", sem: "S2", title: "Microbiologie et immunologie (micro-organismes, réponses immunitaires, vaccination/transfusion)",
+                        summary: "Types de micro-organismes, barrières naturelles, immunité spécifique/non spécifique et groupes sanguins.",
+                        rules: ["O⁻ est le donneur universel | AB⁺ est le receveur universel.", "Lymphocytes B → anticorps."],
+                        exercises: [
+                            { q: "Citer les 2 types de lymphocytes.", a: "Lymphocytes B (immunité humorale) et Lymphocytes T (immunité cellulaire)." }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "fr", name: "Français (3AC)", icon: "fa-feather-pointed", color: "from-rose-600 to-pink-600",
+                lessons: [
+                    {
+                        id: "f1", sem: "S1", title: "Lecture & Étude de textes : Nouvelles, textes argumentatifs, extraits narratifs et descriptifs",
+                        summary: "Analyser la structure d'un récit, d'une nouvelle ou d'un texte argumentatif et repérer les indices énonciatifs.",
+                        rules: ["Schéma narratif : situation initiale, élément perturbateur, péripéties, dénouement, situation finale."],
+                        exercises: [
+                            { q: "Quel est le temps dominant dans la description d'un récit au passé ?", a: "L'imparfait." }
+                        ]
+                    },
+                    {
+                        id: "f2", sem: "S1", title: "Langue : Expansions du nom, figures de style & discours direct/indirect",
+                        summary: "Maîtriser l'adjectif, le complément du nom, la subordonnée relative, les figures de style et le passage au discours indirect.",
+                        rules: ["Comparaison (avec outil : comme, tel que...) ≠ Métaphore (sans outil)."],
+                        exercises: [
+                            { q: "Identifier la figure de style : « Cet enfant est un lion. »", a: "Une métaphore." }
+                        ]
+                    },
+                    {
+                        id: "f3", sem: "S2", title: "Langue : Subordonnées (cause, conséquence, but, condition) & concordance des temps",
+                        summary: "Relier des propositions avec des subordonnées circonstancielles et respecter la concordance des temps.",
+                        rules: ["« Bien que » et « pour que » sont suivis du subjonctif."],
+                        exercises: [
+                            { q: "Conjuguer : Bien qu'il (pleuvoir), il sort.", a: "Bien qu'il pleuve, il sort." }
+                        ]
+                    },
+                    {
+                        id: "f4", sem: "S2", title: "Production écrite : Rédiger une lettre, un récit, un texte argumentatif court",
+                        summary: "Méthodologie de rédaction pour l'examen local et régional (lettre conventionnelle/amicale, récit, texte argumentatif).",
+                        rules: ["Lettre : en-tête, objet, formule d'appel, corps du texte, formule de politesse, signature."],
+                        exercises: [
+                            { q: "Quelle est la formule d'appel pour un directeur ?", a: "Monsieur le Directeur," }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "ar", name: "اللغة العربية", icon: "fa-book-quran", color: "from-amber-600 to-orange-600",
+                lessons: [
+                    {
+                        id: "a1", sem: "S1", title: "اسم الفاعل واسم المفعول واسم الآلة",
+                        summary: "صياغة المشتقات من الفعل الثلاثي وغير الثلاثي وعملها في الجملة.",
+                        rules: ["من غير الثلاثي : على وزن المضارع مع إبدال حرف المضارعة ميماً مضمومة."],
+                        exercises: [
+                            { q: "ما وزن اسم الآلة «مفتاح» ؟", a: "مِفْعَال" }
+                        ]
+                    },
+                    {
+                        id: "a2", sem: "S2", title: "الممنوع من الصرف وأسلوب الاختصاص",
+                        summary: "إعراب الممنوع من الصرف بالفتحة النائبة عن الكسرة وشروط أسلوب الاختصاص.",
+                        rules: ["«مساجدُ» ممنوع من الصرف لصيغة منتهى الجموع."],
+                        exercises: [
+                            { q: "أعرب «المغاربةَ» في : نحن - المغاربةَ - كرماء.", a: "مفعول به منصوب لفعل محذوف وجوباً تقديره أخص." }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "hg", name: "Histoire-Géographie & Éducation Islamique", icon: "fa-landmark", color: "from-purple-600 to-indigo-700",
+                lessons: [
+                    {
+                        id: "h1", sem: "S1", title: "Histoire contemporaine : Révolutions/impérialisme, guerres mondiales & Maroc",
+                        summary: "Les grands axes de l'histoire contemporaine : essor de l'impérialisme, pression coloniale sur le Maroc, crise de 1929 et guerres mondiales.",
+                        rules: ["توقيع معاهدة الحماية : 30 مارس 1912", "أزمة وول ستريت : أكتوبر 1929"],
+                        exercises: [
+                            { q: "متى انطلقت أزمة 1929 الاقتصادية ؟", a: "أكتوبر 1929 في بورصة وول ستريت بنيويورك." }
+                        ]
+                    },
+                    {
+                        id: "h2", sem: "S2", title: "Géographie & Décolonisation : Puissances économiques, développement & Maroc contemporain",
+                        summary: "Étude des puissances économiques mondiales (USA, Japon...), des défis du développement, de la décolonisation et du Maroc contemporain.",
+                        rules: ["تاريخ المسيرة الخضراء : 6 نونبر 1975", "السورة المقررة في الأسدوس الثاني : سورة الحديد"],
+                        exercises: [
+                            { q: "متى انطلقت المسيرة الخضراء ؟", a: "6 نونبر 1975." }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // DATA: 10 BADGES & 4 MARIO STAGES (5 QUESTIONS EACH)
+        // =========================================================================
+        const BADGES_10 = [
+            { id: 1, name: "Sondoss l9araya", pointsRequired: 50, icon: "fa-seedling", color: "from-emerald-500 to-teal-600", desc: "Bditi b'7amas o raje3ti l'awal merra !" },
+            { id: 2, name: "Lmojtahid", pointsRequired: 120, icon: "fa-book-reader", color: "from-blue-500 to-indigo-600", desc: "Kat-khdem b'ntidam o ma kat-3gezch." },
+            { id: 3, name: "Harban", pointsRequired: 200, icon: "fa-bolt", color: "from-amber-500 to-orange-600", desc: "200 pts ! Harban 3la l'kssal." },
+            { id: 4, name: "Ostora", pointsRequired: 300, icon: "fa-dragon", color: "from-purple-600 to-fuchsia-600", desc: "300 pts ! Niveau ostora f 3AC." },
+            { id: 5, name: "Ostade", pointsRequired: 420, icon: "fa-chalkboard-user", color: "from-rose-600 to-pink-600", desc: "420 pts ! Wlliti kat-fhem b7al ostade." },
+            { id: 6, name: "9annas l'no9at", pointsRequired: 550, icon: "fa-crosshairs", color: "from-cyan-600 to-sky-600", desc: "550 pts ! No9at wa3rin f l'froud." },
+            { id: 7, name: "3ab9ari 3AC", pointsRequired: 700, icon: "fa-lightbulb", color: "from-yellow-500 to-amber-600", desc: "700 pts ! Dhaka2 o sor3a." },
+            { id: 8, name: "Wach l'Local & Régional", pointsRequired: 850, icon: "fa-shield-halved", color: "from-teal-600 to-emerald-700", desc: "850 pts ! Mst3dd l'Examens." },
+            { id: 9, name: "Sultan l'Moraja3a", pointsRequired: 1000, icon: "fa-crown", color: "from-orange-600 to-red-600", desc: "1000 pts ! Sayyed l'moraja3a." },
+            { id: 10, name: "Champion Raje3", pointsRequired: 1200, icon: "fa-trophy", color: "from-indigo-600 via-purple-600 to-amber-500", desc: "1200 pts ! L'a3la badge f Raje3 !" }
+        ];
+
+        const MARIO_STAGES = [
+            {
+                id: "stage-1", title: "Stage 1 : Maths & Racines", treasureName: "Trésor du Mathématicien", treasureBonus: 100,
+                questions: [
+                    { q: "√48 + √12 - √27 =", options: ["2√3", "3√3", "4√3", "6√3"], correct: 1, hint: "4√3 + 2√3 - 3√3 = 3√3." },
+                    { q: "Si AB=6 et AC=8 dans ABC rectangle en A, alors BC =", options: ["10", "14", "√14", "7"], correct: 0, hint: "BC² = 36 + 64 = 100." },
+                    { q: "cos²(35°) + sin²(35°) =", options: ["0", "1", "2", "cos(70°)"], correct: 1, hint: "Identité trigonométrique fondamentale." },
+                    { q: "Angle inscrit = 40°, donc l'angle au centre correspondant =", options: ["20°", "40°", "80°", "140°"], correct: 2, hint: "Le double de l'angle inscrit." },
+                    { q: "Développer (x - 3)² =", options: ["x² - 9", "x² - 6x + 9", "x² + 6x + 9", "x² - 3x + 9"], correct: 1, hint: "a² - 2ab + b²." }
+                ]
+            },
+            {
+                id: "stage-2", title: "Stage 2 : Physique-Chimie & SVT", treasureName: "Trésor du Labo 3AC", treasureBonus: 120,
+                questions: [
+                    { q: "Précipité de Cu²⁺ avec la soude (NaOH) ?", options: ["Rouille", "Bleu", "Blanc", "Vert"], correct: 1, hint: "Cu(OH)₂ est bleu." },
+                    { q: "Formule de la loi d'Ohm :", options: ["P = U×I", "U = R×I", "P = m×g", "V = d/t"], correct: 1, hint: "Tension = Résistance × Intensité." },
+                    { q: "72 km/h en m/s =", options: ["72", "25", "20", "18"], correct: 2, hint: "Divise par 3,6." },
+                    { q: "Enzyme qui digère l'amidon cuit :", options: ["Lipase", "Amylase", "Pepsine", "Bile"], correct: 1, hint: "Amylase salivaire." },
+                    { q: "Groupe sanguin donneur universel :", options: ["AB⁺", "O⁻", "A⁺", "B⁻"], correct: 1, hint: "Aucun agglutinogène." }
+                ]
+            },
+            {
+                id: "stage-3", title: "Stage 3 : Français & العربية", treasureName: "Trésor des Lettres", treasureBonus: 140,
+                questions: [
+                    { q: "Quel mode suit « bien que » ?", options: ["Indicatif", "Subjonctif", "Impératif", "Conditionnel"], correct: 1, hint: "Expression de la concession." },
+                    { q: "Auteur de « L'Île au Trésor » :", options: ["Victor Hugo", "R.L. Stevenson", "Maupassant", "Molière"], correct: 1, hint: "Écrivain écossais." },
+                    { q: "وزن اسم الآلة «مِفْتَاح» :", options: ["مِفْعَل", "مِفْعَال", "مِفْعَلَة", "فَعّالَة"], correct: 1, hint: "مِفْعَال." },
+                    { q: "سبب منع «مَسَاجِدُ» من الصرف :", options: ["العلمية", "صيغة منتهى الجموع", "التأنيث", "الوصفية"], correct: 1, hint: "جمع تكسير بعد ألفه حرفان." },
+                    { q: "«المغاربةَ» في : نحن -المغاربةَ- نحب وطننا :", options: ["فاعل", "مفعول به منصوب على الاختصاص", "مبتدأ", "تمييز"], correct: 1, hint: "أسلوب الاختصاص." }
+                ]
+            },
+            {
+                id: "stage-4", title: "Stage 4 : الاجتماعيات & ت.إسلامية", treasureName: "Trésor Impérial", treasureBonus: 160,
+                questions: [
+                    { q: "تاريخ توقيع معاهدة الحماية :", options: ["1944", "30 مارس 1912", "1975", "1929"], correct: 1, hint: "بفاس سنة 1912." },
+                    { q: "أين بدأت أزمة 1929 ؟", options: ["لندن", "وول ستريت نيويورك", "طوكيو", "باريس"], correct: 1, hint: "الولايات المتحدة." },
+                    { q: "مقدار زكاة النقود :", options: ["10%", "5%", "2.5%", "1%"], correct: 2, hint: "ربع العشر." },
+                    { q: "السورة المقررة في الأسدوس الأول :", options: ["الحديد", "الحشر", "النور", "الكهف"], correct: 1, hint: "سورة الحشر." },
+                    { q: "تاريخ المسيرة الخضراء :", options: ["1953", "6 نونبر 1975", "1956", "1930"], correct: 1, hint: "نونبر 1975." }
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // STATE
+        // =========================================================================
+        let username = localStorage.getItem("raje3_user") || "Étudiant_3AC";
+        let completedLessons = JSON.parse(localStorage.getItem("raje3_done") || "[]");
+        let studentPoints = parseInt(localStorage.getItem("raje3_pts") || "0", 10);
+        let claimedTreasures = JSON.parse(localStorage.getItem("raje3_tr") || "[]");
+        let selectedSubjectId = null;
+        let semesterFilter = "all";
+        let activeStageId = "stage-1";
+        let qIdx = 0;
+        let stageCorrect = 0;
+        let selectedOpt = null;
+        let answered = false;
+
+        let groups = JSON.parse(localStorage.getItem("raje3_groups") || JSON.stringify([
+            { id: "g1", name: "#Général-3AC-Maroc", admin: "Salma_3AC", maxMembers: 100, members: ["Salma_3AC", "Amine_BIOF", "Hiba_3AC"] },
+            { id: "g2", name: "#Maths-et-PC-BIOF", admin: "Amine_BIOF", maxMembers: 100, members: ["Amine_BIOF", "Salma_3AC"] },
+            { id: "g3", name: "#SVT-Français-العربية", admin: "Hiba_3AC", maxMembers: 100, members: ["Hiba_3AC"] }
+        ]));
+        let activeGroupId = "g1";
+        let messages = JSON.parse(localStorage.getItem("raje3_msgs") || JSON.stringify({
+            g1: [{ user: "Salma_3AC", text: "Salam drari ! Wach kayn chi wa7ed y-raje3 m3aya Thalès lyoum ?", time: "19:20" }],
+            g2: [{ user: "Amine_BIOF", text: "Ha houma les formules de la Loi d'Ohm : U=R×I, P=U×I.", time: "20:05" }],
+            g3: [{ user: "Hiba_3AC", text: "Chkoun fhem أسلوب الاختصاص ؟", time: "21:10" }]
+        }));
+
+        // =========================================================================
+        // HELPERS & UI
+        // =========================================================================
+        function showToast(msg) {
+            const box = document.getElementById("toast-container");
+            const el = document.createElement("div");
+            el.className = "pointer-events-auto px-4 py-3 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-xl border border-slate-700";
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => el.remove(), 3200);
+        }
+
+        function saveAll() {
+            localStorage.setItem("raje3_user", username);
+            localStorage.setItem("raje3_done", JSON.stringify(completedLessons));
+            localStorage.setItem("raje3_pts", String(studentPoints));
+            localStorage.setItem("raje3_tr", JSON.stringify(claimedTreasures));
+            localStorage.setItem("raje3_groups", JSON.stringify(groups));
+            localStorage.setItem("raje3_msgs", JSON.stringify(messages));
+        }
+
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle("dark");
+            const isDark = document.documentElement.classList.contains("dark");
+            document.getElementById("dark-icon").className = isDark ? "fa-solid fa-sun" : "fa-solid fa-moon";
+        }
+
+        function openProfileModal() {
+            document.getElementById("profile-username-input").value = username;
+            document.getElementById("profile-modal").classList.remove("hidden");
+        }
+        function closeProfileModal() {
+            document.getElementById("profile-modal").classList.add("hidden");
+        }
+        function proceedToUsername() {
+            document.getElementById("welcome-modal").classList.add("hidden");
+            openProfileModal();
+        }
+        function saveProfile() {
+            const val = document.getElementById("profile-username-input").value.trim().replace(/^@/, "");
+            if (!val) return;
+            username = val;
+            localStorage.setItem("raje3_onboarded", "1");
+            // Ensure current user is listed inside the first default group
+            if (groups[0] && Array.isArray(groups[0].members) && !groups[0].members.includes(username) && groups[0].members.length < 100) {
+                groups[0].members.push(username);
+            }
+            saveAll();
+            updateHeaderProfile();
+            renderGroups();
+            closeProfileModal();
+            showToast(`Marhba bik @${username} !`);
+        }
+        function updateHeaderProfile() {
+            document.getElementById("header-username").textContent = username;
+            document.getElementById("header-avatar").textContent = username.charAt(0).toUpperCase();
+            document.getElementById("header-points-mini").textContent = `${studentPoints} pts`;
+        }
+
+        function switchTab(tab) {
+            ["matieres", "game", "ai", "community"].forEach(t => {
+                document.getElementById(`section-${t}`).classList.toggle("hidden", t !== tab);
+                const nav = document.getElementById(`nav-${t}`);
+                const mob = document.getElementById(`mob-nav-${t}`);
+                if (nav) {
+                    nav.className = t === tab
+                        ? "nav-tab px-3.5 py-2 rounded-xl text-sm font-bold flex items-center gap-2 bg-white dark:bg-slate-900 text-brand-600 dark:text-brand-400 shadow-sm"
+                        : "nav-tab px-3.5 py-2 rounded-xl text-sm font-bold flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:text-brand-600";
+                }
+                if (mob) {
+                    mob.className = t === tab
+                        ? "flex-1 py-1.5 rounded-xl text-[11px] font-bold flex flex-col items-center gap-1 text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/50"
+                        : "flex-1 py-1.5 rounded-xl text-[11px] font-bold flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400";
+                }
+            });
+        }
+
+        // =========================================================================
+        // SUBJECTS & IN-SITE READER
+        // =========================================================================
+        function renderSubjects() {
+            const grid = document.getElementById("subjects-grid");
+            grid.innerHTML = SUBJECTS.map(s => `
+                <button onclick="openSubject('${s.id}')" class="text-left p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-500 shadow-sm transition group">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${s.color} text-white flex items-center justify-center text-xl mb-3 group-hover:scale-105 transition">
+                        <i class="fa-solid ${s.icon}"></i>
+                    </div>
+                    <h3 class="font-extrabold text-base">${s.name}</h3>
+                    <p class="text-xs text-slate-500 mt-1">${s.lessons.length} chapitres + Exercices corrigés</p>
+                </button>
+            `).join("");
+            updateOverallProgress();
+        }
+
+        function updateOverallProgress() {
+            const total = SUBJECTS.reduce((acc, s) => acc + s.lessons.length, 0);
+            const pct = total ? Math.round((completedLessons.length / total) * 100) : 0;
+            document.getElementById("overall-progress-text").textContent = `${pct}%`;
+            document.getElementById("overall-progress-bar").style.width = `${pct}%`;
+        }
+
+        function openSubject(id) {
+            selectedSubjectId = id;
+            semesterFilter = "all";
+            document.getElementById("lesson-workspace").classList.remove("hidden");
+            const subj = SUBJECTS.find(s => s.id === id);
+            document.getElementById("selected-subject-title").textContent = subj.name;
+            renderLessonsList();
+            if (subj.lessons[0]) openLesson(subj.lessons[0].id);
+            document.getElementById("lesson-workspace").scrollIntoView({ behavior: "smooth" });
+        }
+
+        function closeSubjectWorkspace() {
+            document.getElementById("lesson-workspace").classList.add("hidden");
+        }
+
+        function setSemesterFilter(sem) {
+            semesterFilter = sem;
+            ["all", "S1", "S2"].forEach(k => {
+                const btn = document.getElementById(`sem-${k}`);
+                btn.className = k === sem
+                    ? "sem-btn flex-1 py-1.5 rounded-xl text-xs font-bold bg-brand-600 text-white"
+                    : "sem-btn flex-1 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800";
+            });
+            renderLessonsList();
+        }
+
+        function renderLessonsList() {
+            const subj = SUBJECTS.find(s => s.id === selectedSubjectId);
+            if (!subj) return;
+            const list = subj.lessons.filter(l => semesterFilter === "all" || l.sem === semesterFilter);
+            document.getElementById("lessons-list").innerHTML = list.map(l => {
+                const done = completedLessons.includes(l.id);
+                return `
+                    <button onclick="openLesson('${l.id}')" class="w-full text-left p-3 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-brand-500 flex items-center justify-between gap-2 transition">
+                        <div>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300">${l.sem}</span>
+                            <p class="text-xs font-bold mt-1">${l.title}</p>
+                        </div>
+                        <i class="fa-solid ${done ? 'fa-circle-check text-emerald-500' : 'fa-chevron-right text-slate-400'}"></i>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function openLesson(lessonId) {
+            const subj = SUBJECTS.find(s => s.id === selectedSubjectId);
+            const l = subj.lessons.find(x => x.id === lessonId);
+            if (!l) return;
+            const done = completedLessons.includes(l.id);
+            document.getElementById("lesson-reader-card").innerHTML = `
+                <div class="space-y-5">
+                    <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+                        <div>
+                            <span class="text-xs font-extrabold uppercase text-brand-600">${subj.name} • ${l.sem}</span>
+                            <h2 class="text-xl font-extrabold mt-1">${l.title}</h2>
+                        </div>
+                        <button onclick="toggleLessonDone('${l.id}')" class="px-4 py-2 rounded-2xl text-xs font-extrabold ${done ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100'} transition">
+                            ${done ? '✓ Révisé (+20 pts)' : 'Marquer comme révisé'}
+                        </button>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+                        <h4 class="font-extrabold text-sm mb-1">📌 Résumé du Cours</h4>
+                        <p class="text-sm text-slate-700 dark:text-slate-300">${l.summary}</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800">
+                        <h4 class="font-extrabold text-sm mb-2 text-indigo-700 dark:text-indigo-300">📐 Règles & Formules Clés</h4>
+                        <ul class="space-y-1 text-sm font-semibold">
+                            ${l.rules.map(r => `<li>• ${r}</li>`).join("")}
+                        </ul>
+                    </div>
+                    <div class="space-y-3">
+                        <h4 class="font-extrabold text-sm">✍️ Série d'Exercices Corrigés</h4>
+                        ${l.exercises.map((ex, i) => `
+                            <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2">
+                                <p class="text-sm font-bold">Ex ${i + 1} : ${ex.q}</p>
+                                <button onclick="this.nextElementSibling.classList.toggle('hidden')" class="text-xs font-extrabold text-brand-600 hover:underline">
+                                    Voir / Masquer le corrigé
+                                </button>
+                                <div class="hidden p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 text-xs font-bold">
+                                    Corrigé : ${ex.a}
+                                </div>
+                            </div>
+                        `).join("")}
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleLessonDone(id) {
+            const idx = completedLessons.indexOf(id);
+            if (idx === -1) {
+                completedLessons.push(id);
+                addPoints(20, "Leçon révisée ! +20 pts");
+            } else {
+                completedLessons.splice(idx, 1);
+            }
+            saveAll();
+            updateOverallProgress();
+            renderLessonsList();
+            openLesson(id);
+        }
+
+        // =========================================================================
+        // MARIO QUIZ & 10 BADGES
+        // =========================================================================
+        function getHighestBadge(pts) {
+            return [...BADGES_10].reverse().find(b => pts >= b.pointsRequired) || null;
+        }
+
+        function addPoints(pts, msg) {
+            const prev = getHighestBadge(studentPoints);
+            studentPoints += pts;
+            const next = getHighestBadge(studentPoints);
+            saveAll();
+            updateHeaderProfile();
+            renderGameStats();
+            renderBadges();
+            if (next && (!prev || next.id > prev.id)) {
+                showToast(`🎉 Badge débloqué : #${next.id} ${next.name} !`);
+            } else if (msg) {
+                showToast(msg);
+            }
+        }
+
+        function simulateDemoPoints() {
+            addPoints(250, "Mode Démo : +250 pts ajoutés !");
+            if (!claimedTreasures.includes("stage-1")) claimedTreasures.push("stage-1");
+            saveAll();
+            renderGameStats();
+            renderMarioStages();
+        }
+
+        function renderGameStats() {
+            document.getElementById("game-total-points").textContent = `${studentPoints} pts`;
+            document.getElementById("game-treasures-count").textContent = `${claimedTreasures.length} / ${MARIO_STAGES.length}`;
+            const cur = getHighestBadge(studentPoints);
+            const nxt = BADGES_10.find(b => studentPoints < b.pointsRequired);
+            document.getElementById("game-current-badge-name").textContent = cur ? `#${cur.id} ${cur.name}` : "Aucun badge";
+            document.getElementById("game-next-badge-hint").textContent = nxt ? `${nxt.pointsRequired - studentPoints} pts bach takhod #${nxt.id} ${nxt.name}` : "Champion Raje3 🏆";
+        }
+
+        function renderMarioStages() {
+            document.getElementById("mario-stages-list").innerHTML = MARIO_STAGES.map(s => {
+                const claimed = claimedTreasures.includes(s.id);
+                const active = s.id === activeStageId;
+                return `
+                    <button onclick="selectStage('${s.id}')" class="w-full text-left p-3.5 rounded-2xl border transition ${active ? 'border-brand-500 bg-brand-50 dark:bg-brand-950/40' : 'border-slate-200 dark:border-slate-800'}">
+                        <div class="flex items-center justify-between">
+                            <p class="text-xs font-extrabold">${s.title}</p>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${claimed ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">
+                                ${claimed ? 'Ouvert ✓' : `+${s.treasureBonus} pts`}
+                            </span>
+                        </div>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function selectStage(id) {
+            activeStageId = id;
+            qIdx = 0; stageCorrect = 0; selectedOpt = null; answered = false;
+            renderMarioStages();
+            renderMarioQuiz();
+        }
+
+        function chooseOpt(i) {
+            if (answered) return;
+            selectedOpt = i;
+            renderMarioQuiz();
+        }
+
+        function checkOpt() {
+            if (selectedOpt === null || answered) return;
+            const st = MARIO_STAGES.find(s => s.id === activeStageId);
+            answered = true;
+            if (selectedOpt === st.questions[qIdx].correct) {
+                stageCorrect++;
+                addPoints(25, "Jawab s7i7 ! +25 pts");
+            }
+            renderMarioQuiz();
+        }
+
+        function nextQ() {
+            qIdx++;
+            selectedOpt = null; answered = false;
+            renderMarioQuiz();
+        }
+
+        function claimTreasure(stageId) {
+            const st = MARIO_STAGES.find(s => s.id === stageId);
+            if (!claimedTreasures.includes(stageId)) {
+                claimedTreasures.push(stageId);
+                addPoints(st.treasureBonus, `💎 Rba7ti ${st.treasureName} (+${st.treasureBonus} pts) !`);
+            }
+            renderMarioStages();
+            renderMarioQuiz();
+        }
+
+        function renderMarioQuiz() {
+            const st = MARIO_STAGES.find(s => s.id === activeStageId);
+            const finished = qIdx >= st.questions.length;
+            document.getElementById("mario-stage-badge").textContent = st.title;
+            document.getElementById("mario-q-counter").textContent = finished ? "Trésor Débloqué !" : `Question ${qIdx + 1} / 5`;
+            document.getElementById("mario-progress-bar").style.width = finished ? "100%" : `${((qIdx + 0.5) / 5) * 100}%`;
+
+            const body = document.getElementById("mario-quiz-body");
+            if (finished) {
+                const claimed = claimedTreasures.includes(st.id);
+                body.innerHTML = `
+                    <div class="text-center py-6 space-y-4">
+                        <div class="text-5xl treasure-bob">💎</div>
+                        <h3 class="text-xl font-extrabold">Stage Dépassé (${stageCorrect}/5) — ${st.treasureName}</h3>
+                        <button onclick="claimTreasure('${st.id}')" class="px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold shadow-lg">
+                            ${claimed ? 'Trésor Récupéré ✓' : `Ouvrir le Trésor (+${st.treasureBonus} pts)`}
+                        </button>
+                    </div>`;
+                return;
+            }
+            const q = st.questions[qIdx];
+            body.innerHTML = `
+                <div class="space-y-4">
+                    <h3 class="text-lg font-extrabold">${q.q}</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        ${q.options.map((o, i) => {
+                            let cls = "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800";
+                            if (answered) {
+                                if (i === q.correct) cls = "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 font-extrabold";
+                                else if (i === selectedOpt) cls = "border-rose-500 bg-rose-50 dark:bg-rose-950/50";
+                            } else if (i === selectedOpt) {
+                                cls = "border-brand-600 bg-brand-50 dark:bg-brand-950/50 ring-2 ring-brand-500/30";
+                            }
+                            return `<button onclick="chooseOpt(${i})" class="p-3.5 rounded-2xl border text-left text-sm font-semibold transition ${cls}">${["A","B","C","D"][i]}. ${o}</button>`;
+                        }).join("")}
+                    </div>
+                    ${answered ? `<div class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-xs font-bold">💡 Indice : ${q.hint}</div>` : ""}
+                    <div class="flex justify-end">
+                        ${!answered
+                            ? `<button onclick="checkOpt()" class="px-5 py-2.5 rounded-2xl bg-brand-600 text-white text-xs font-extrabold">Valider</button>`
+                            : `<button onclick="nextQ()" class="px-5 py-2.5 rounded-2xl bg-emerald-600 text-white text-xs font-extrabold">Suivant →</button>`}
+                    </div>
+                </div>`;
+        }
+
+        function renderBadges() {
+            document.getElementById("badges-10-grid").innerHTML = BADGES_10.map(b => {
+                const ok = studentPoints >= b.pointsRequired;
+                const pct = Math.min(100, Math.round((studentPoints / b.pointsRequired) * 100));
+                return `
+                    <div class="p-3.5 rounded-2xl border ${ok ? 'border-amber-400 bg-white dark:bg-slate-900 shadow-md' : 'border-slate-200 dark:border-slate-800 opacity-70'}">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="w-9 h-9 rounded-xl bg-gradient-to-br ${b.color} text-white flex items-center justify-center"><i class="fa-solid ${b.icon}"></i></div>
+                            <span class="text-[10px] font-extrabold">${ok ? '✓ Débloqué' : b.pointsRequired + ' pts'}</span>
+                        </div>
+                        <p class="text-xs font-extrabold">#${b.id} ${b.name}</p>
+                        <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full mt-2 overflow-hidden">
+                            <div class="h-full bg-gradient-to-r ${b.color}" style="width:${pct}%"></div>
+                        </div>
+                    </div>`;
+            }).join("");
+        }
+
+        // =========================================================================
+        // RAJE3 AI (SOCRATIC HINTS)
+        // =========================================================================
+        function addAiBubble(sender, text) {
+            const box = document.getElementById("ai-messages");
+            const div = document.createElement("div");
+            div.className = sender === "user"
+                ? "ml-auto max-w-[80%] p-3 rounded-2xl bg-brand-600 text-white text-sm"
+                : "mr-auto max-w-[85%] p-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm";
+            div.textContent = text;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function sendAiMessage(e) {
+            e.preventDefault();
+            const inp = document.getElementById("ai-input");
+            const q = inp.value.trim();
+            if (!q) return;
+            addAiBubble("user", q);
+            inp.value = "";
+            const low = q.toLowerCase();
+            let rep = "Mzyan ! Pour bien répondre bla ma n3tik l'jawab direct : chnou hya l'9a3ida dial had darss li 9ritiha ? Ktebha lia o n-kemmlou étape par étape.";
+            if (low.includes("thalès") || low.includes("thales")) rep = "💡 Indice Thalès : T2akked men 3 chourouts : les points alignés, les droites parallèles, o men ba3d kteb l'rapport AM/AB = AN/AC = MN/BC.";
+            else if (low.includes("racine")) rep = "💡 Indice Racines : Hwél t-kteb l'adad li dakhel l'racine 3la chkel carré parfait × adad akhor (matalan 48 = 16 × 3).";
+            else if (low.includes("ohm")) rep = "💡 Indice Loi d'Ohm : Chouf chnou 3ndek (U, R, ola I) o tebbe9 U = R × I. Ma t-nsach t-hwwel l'V, Ω, o A !";
+            else if (low.includes("صرف")) rep = "💡 تلميح الممنوع من الصرف : شوف واش الكلمة جمع تكسير بعد ألفه حرفان (صيغة منتهى الجموع) ولا علم مؤنث/أعجمي.";
+            setTimeout(() => addAiBubble("ai", rep), 350);
+        }
+
+        // =========================================================================
+        // COIN ÉTUDIANTS (GROUP CHAT)
+        // =========================================================================
+        function renderGroups() {
+            document.getElementById("groups-list").innerHTML = groups.map(g => {
+                const count = (g.members || []).length;
+                const isAdmin = g.admin === username;
+                return `
+                <button onclick="openGroup('${g.id}')" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-extrabold transition flex items-center justify-between gap-2 ${g.id === activeGroupId ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100'}">
+                    <span class="truncate">${g.name} ${isAdmin ? '👑' : ''}</span>
+                    <span class="text-[10px] opacity-80 shrink-0">${count}/100</span>
+                </button>`;
+            }).join("");
+            const ag = groups.find(x => x.id === activeGroupId);
+            if (ag) {
+                if (!ag.members) ag.members = [ag.admin || username];
+                document.getElementById("active-group-title").textContent = ag.name;
+                document.getElementById("active-group-count").textContent = `${ag.members.length} / 100`;
+                document.getElementById("active-group-admin").textContent = `Admin : @${ag.admin || username} • Hder o sift les séries m3a s7abek b'@Username`;
+                document.getElementById("active-group-members").innerHTML = ag.members.map(m =>
+                    `<span class="px-2 py-0.5 rounded-full ${m === ag.admin ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200 font-bold' : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}">@${m}${m === ag.admin ? ' (Admin)' : ''}</span>`
+                ).join("");
+            }
+        }
+
+        function openGroup(id) {
+            activeGroupId = id;
+            renderGroups();
+            renderGroupMessages();
+        }
+
+        function createNewGroup(e) {
+            e.preventDefault();
+            const inp = document.getElementById("new-group-name");
+            const name = inp.value.trim();
+            if (!name) return;
+            const id = "g" + Date.now();
+            groups.push({ id, name: name.startsWith("#") ? name : "#" + name, admin: username, maxMembers: 100, members: [username] });
+            messages[id] = [{ user: username, text: `Bienvenue f l'groupe jdid ! Ana @${username} (Admin), ta9dro tzidou tal 100 talamid.`, time: "Now" }];
+            inp.value = "";
+            activeGroupId = id;
+            saveAll();
+            renderGroups();
+            renderGroupMessages();
+            showToast(`Créiti l'groupe ${name} — Nta Admin 👑`);
+        }
+
+        function addMemberToGroup(e) {
+            e.preventDefault();
+            const inp = document.getElementById("add-member-input");
+            const member = inp.value.trim().replace(/^@/, "");
+            if (!member) return;
+            const ag = groups.find(x => x.id === activeGroupId);
+            if (!ag) return;
+            if (!ag.members) ag.members = [];
+            if (ag.members.length >= 100) {
+                showToast("Had l'groupe wssel l'max (100 talamid) !");
+                return;
+            }
+            if (ag.members.includes(member)) {
+                showToast(`@${member} deja kayn f l'groupe !`);
+                return;
+            }
+            ag.members.push(member);
+            if (!messages[activeGroupId]) messages[activeGroupId] = [];
+            messages[activeGroupId].push({ user: "Raje3", text: `@${username} zad @${member} f l'groupe (${ag.members.length}/100).`, time: "Now" });
+            inp.value = "";
+            saveAll();
+            renderGroups();
+            renderGroupMessages();
+            showToast(`Tzid @${member} f ${ag.name} !`);
+        }
+
+        function openGroup(id) {
+            activeGroupId = id;
+            renderGroups();
+            renderGroupMessages();
+        }
+
+        function createNewGroup(e) {
+            e.preventDefault();
+            const inp = document.getElementById("new-group-name");
+            const name = inp.value.trim();
+            if (!name) return;
+            const id = "g" + Date.now();
+            groups.push({ id, name: name.startsWith("#") ? name : "#" + name });
+            messages[id] = [{ user: username, text: "Bienvenue f l'groupe jdid !", time: "Now" }];
+            inp.value = "";
+            activeGroupId = id;
+            saveAll();
+            renderGroups();
+            renderGroupMessages();
+        }
+
+        function renderGroupMessages() {
+            const list = messages[activeGroupId] || [];
+            const box = document.getElementById("group-messages");
+            box.innerHTML = list.map(m => `
+                <div class="p-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <div class="flex items-center justify-between text-[11px] font-bold mb-1">
+                        <span class="text-emerald-600">@${m.user}</span>
+                        <span class="text-slate-400">${m.time}</span>
+                    </div>
+                    <p class="text-sm">${m.text}</p>
+                </div>`).join("");
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function sendGroupMessage(e) {
+            e.preventDefault();
+            const inp = document.getElementById("group-msg-input");
+            const text = inp.value.trim();
+            if (!text) return;
+            if (!messages[activeGroupId]) messages[activeGroupId] = [];
+            const now = new Date();
+            messages[activeGroupId].push({ user: username, text, time: `${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}` });
+            inp.value = "";
+            saveAll();
+            renderGroupMessages();
+        }
+
+        // =========================================================================
+        // INIT
+        // =========================================================================
+        updateHeaderProfile();
+        renderSubjects();
+        renderGameStats();
+        renderMarioStages();
+        renderMarioQuiz();
+        renderBadges();
+        renderGroups();
+        renderGroupMessages();
+        addAiBubble("ai", "Salam ! Ana Raje3 AI 🤖. Swelni 3la ay darss f 3AC o ghadi n-3tik l'9awa3id o l'ma3loumat bach t-jaweb rassek !");
+        if (!localStorage.getItem("raje3_onboarded")) {
+            document.getElementById("welcome-modal").classList.remove("hidden");
+        }
+    </script>
+</body>
+</html>
